@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal Jammer - G0465</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #07111f;
+    color: white;
+    text-align: center;
+}
+
+.container {
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 25px;
+    background: #101f33;
+    border: 1px solid #24415e;
+    border-radius: 18px;
+}
+
+h1 {
+    color: #35d9ff;
+    font-size: 32px;
+}
+
+.subtitle {
+    color: #9bb2ca;
+}
+
+.radar {
+    width: 180px;
+    height: 180px;
+    border: 3px solid #35d9ff;
+    border-radius: 50%;
+    margin: 25px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 45px;
+    box-shadow: 0 0 25px #1684a8;
+}
+
+.panel {
+    background: #172b43;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+.value {
+    color: #35d9ff;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+input[type=range] {
+    width: 90%;
+    margin: 20px 0;
+    accent-color: #35d9ff;
+    cursor: pointer;
+}
+
+button {
+    padding: 13px 25px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #00bde8;
+    color: #07111f;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #70eaff;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#message {
+    font-size: 18px;
+    color: #ffcf58;
+    min-height: 28px;
+}
+
+#strengthBar {
+    width: 100%;
+    height: 15px;
+    background: #34445a;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#strength {
+    width: 0%;
+    height: 100%;
+    background: #21e69a;
+    transition: width 0.2s;
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.info div {
+    padding: 10px;
+}
+
+footer {
+    color: #718ba5;
+    margin-top: 25px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📡 SIGNAL JAMMER</h1>
+    <p class="subtitle">Cyber Security Mission | G0465</p>
+
+    <div class="radar">📶</div>
+
+    <div class="info">
+        <div>
+            <p>LEVEL</p>
+            <span class="value" id="level">1</span>
+        </div>
+        <div>
+            <p>SCORE</p>
+            <span class="value" id="score">0</span>
+        </div>
+        <div>
+            <p>TIME</p>
+            <span class="value" id="time">30</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Signal Strength</h3>
+        <div id="strengthBar">
+            <div id="strength"></div>
+        </div>
+        <p class="value" id="percentage">0%</p>
+    </div>
+
+    <div class="panel">
+        <h3>Adjust Communication Frequency</h3>
+        <p>Current Frequency: <span class="value" id="frequency">100</span> MHz</p>
+
+        <input type="range" id="slider"
+        min="70" max="130" value="100" disabled>
+
+        <p class="subtitle">Find the correct frequency to defeat the jammer!</p>
+    </div>
+
+    <p id="message">Press START to begin your mission.</p>
+
+    <button id="startBtn" onclick="startGame()">START GAME</button>
+    <button id="lockBtn" onclick="lockSignal()" disabled>LOCK SIGNAL</button>
+
+    <footer>
+        G0465 | Signal Jammer | Protect Communication
+    </footer>
+
+</div>
+
+<script>
+
+let targetFrequency;
+let jammerFrequency;
+let score = 0;
+let level = 1;
+let time = 30;
+let timer;
+let playing = false;
+
+const slider = document.getElementById("slider");
+
+function startGame() {
+
+    clearInterval(timer);
+
+    targetFrequency = Math.floor(Math.random() * 41) + 80;
+    jammerFrequency = Math.floor(Math.random() * 41) + 80;
+
+    time = 30;
+    playing = true;
+
+    slider.disabled = false;
+    slider.value = 100;
+
+    document.getElementById("startBtn").disabled = true;
+    document.getElementById("lockBtn").disabled = false;
+
+    document.getElementById("message").innerText =
+    "Jammer detected! Find the correct frequency.";
+
+    updateSignal();
+
+    timer = setInterval(function() {
+
+        time--;
+
+        document.getElementById("time").innerText = time;
+
+        if (time <= 0) {
+            endGame();
+        }
+
+    }, 1000);
+}
+
+slider.addEventListener("input", updateSignal);
+
+function updateSignal() {
+
+    let frequency = Number(slider.value);
+
+    document.getElementById("frequency").innerText = frequency;
+
+    let distance = Math.abs(frequency - targetFrequency);
+
+    let interference = Math.max(
+        0, 25 - Math.abs(frequency - jammerFrequency) * 2
+    );
+
+    let strength = Math.max(
+        0,
+        Math.min(100, 100 - distance * 7 - interference)
+    );
+
+    document.getElementById("strength").style.width =
+    strength + "%";
+
+    document.getElementById("percentage").innerText =
+    Math.round(strength) + "%";
+
+    if (strength >= 90) {
+        document.getElementById("message").innerText =
+        "Excellent! Signal is stable. Lock it now!";
+    } else if (strength >= 60) {
+        document.getElementById("message").innerText =
+        "Good signal! Keep adjusting.";
+    } else {
+        document.getElementById("message").innerText =
+        "Weak signal! Find a better frequency.";
+    }
+}
+
+function lockSignal() {
+
+    if (!playing) return;
+
+    let frequency = Number(slider.value);
+
+    let distance = Math.abs(frequency - targetFrequency);
+
+    let interference = Math.max(
+        0, 25 - Math.abs(frequency - jammerFrequency) * 2
+    );
+
+    let strength = Math.max(
+        0,
+        Math.min(100, 100 - distance * 7 - interference)
+    );
+
+    if (strength >= 90) {
+
+        score += 100;
+        level++;
+
+        document.getElementById("score").innerText = score;
+        document.getElementById("level").innerText = level;
+
+        clearInterval(timer);
+
+        playing = false;
+        slider.disabled = true;
+
+        document.getElementById("message").innerText =
+        "🎉 SUCCESS! Communication channel protected!";
+
+        document.getElementById("startBtn").disabled = false;
+        document.getElementById("lockBtn").disabled = true;
+
+        document.getElementById("startBtn").innerText =
+        "NEXT LEVEL";
+
+    } else {
+
+        document.getElementById("message").innerText =
+        "❌ Signal not stable! Adjust the frequency again.";
+    }
+}
+
+function endGame() {
+
+    clearInterval(timer);
+
+    playing = false;
+    slider.disabled = true;
+
+    document.getElementById("message").innerText =
+    "⏰ TIME OVER! The jammer disrupted communication.";
+
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("startBtn").innerText = "TRY AGAIN";
+
+    document.getElementById("lockBtn").disabled = true;
+}
+
+</script>
+
+</body>
+</html>
+s
