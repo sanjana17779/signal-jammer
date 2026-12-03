@@ -177,6 +177,7 @@ footer {
 
     <button id="startBtn" onclick="startGame()">START GAME</button>
     <button id="lockBtn" onclick="lockSignal()" disabled>LOCK SIGNAL</button>
+    <button id="resetBtn" onclick="resetProgress()">RESET PROGRESS</button>
 
     <footer>
         G0465 | Signal Jammer | Protect Communication
@@ -195,6 +196,72 @@ let timer;
 let playing = false;
 
 const slider = document.getElementById("slider");
+const progressStorageKey = "signalJammerProgress";
+
+function loadProgress() {
+    try {
+        const savedProgress = localStorage.getItem(progressStorageKey);
+
+        if (savedProgress === null) return;
+
+        const progress = JSON.parse(savedProgress);
+
+        if (!Number.isSafeInteger(progress.score) || progress.score < 0 ||
+            !Number.isSafeInteger(progress.level) || progress.level < 1) {
+            throw new Error("Saved progress has invalid values.");
+        }
+
+        score = progress.score;
+        level = progress.level;
+        document.getElementById("score").innerText = score;
+        document.getElementById("level").innerText = level;
+    } catch (error) {
+        console.error("Unable to load saved progress.", error);
+        document.getElementById("message").innerText =
+        "Saved progress could not be loaded. Starting fresh.";
+    }
+}
+
+function saveProgress() {
+    try {
+        localStorage.setItem(progressStorageKey, JSON.stringify({ score, level }));
+        return true;
+    } catch (error) {
+        console.error("Unable to save progress.", error);
+        return false;
+    }
+}
+
+function resetProgress() {
+    clearInterval(timer);
+    playing = false;
+    score = 0;
+    level = 1;
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("level").innerText = level;
+    document.getElementById("time").innerText = 30;
+    document.getElementById("frequency").innerText = 100;
+    document.getElementById("strength").style.width = "0%";
+    document.getElementById("percentage").innerText = "0%";
+    document.getElementById("message").innerText =
+    "Progress reset. Press START to begin your mission.";
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("startBtn").innerText = "START GAME";
+    document.getElementById("lockBtn").disabled = true;
+    slider.disabled = true;
+    slider.value = 100;
+
+    try {
+        localStorage.removeItem(progressStorageKey);
+    } catch (error) {
+        console.error("Unable to clear saved progress.", error);
+        document.getElementById("message").innerText =
+        "Progress reset for this session, but saved progress could not be cleared.";
+    }
+}
+
+loadProgress();
 
 function startGame() {
 
@@ -305,6 +372,11 @@ function lockSignal() {
 
         document.getElementById("startBtn").innerText =
         "NEXT LEVEL";
+
+        if (!saveProgress()) {
+            document.getElementById("message").innerText =
+            "🎉 SUCCESS! Communication protected, but progress could not be saved.";
+        }
 
     } else {
 
